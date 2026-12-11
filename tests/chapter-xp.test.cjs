@@ -59,7 +59,9 @@ test('XP/h measures complete routes, uses effective speed, and preserves the sav
   assert.equal(normal.elapsedMs, actions * CONFIG.ACTION_MS);
   assert.equal(normal.xpPerHour, xp * 3600000 / normal.elapsedMs);
   assert.ok(heals > 0 && wild > 0 && trainers > 0 && xp > 0);
-  for (const [setting, multiplier] of [[2, 2], [4, 2.5]]) {
+  // The game now migrates the former 2× setting to the same pace as 4×.
+  for (const setting of [2, 4]) {
+    const multiplier = 2.5;
     save.adv.speed = setting;
     actions = 0; xp = 0;
     Adventure.step = measuredStep;
@@ -121,7 +123,7 @@ test('legendary zones measure the dedicated team, speed and defeats without chan
   save.adv.speed = 2;
   const fast = await estimate(save, 'zone:145');
   assert.equal(fast.xp, result.xp);
-  assert.ok(Math.abs(fast.xpPerHour / result.xpPerHour - 2) < 1e-8);
+  assert.ok(Math.abs(fast.xpPerHour / result.xpPerHour - 2.5) < 1e-8);
   save.eventTeams['zone:145'] = [save.mons[5].uid];
   assert.equal((await estimate(save, 'zone:145')).defeats, 20);
   await assert.rejects(() => estimate(save, 'zone:493'), /serveur/);

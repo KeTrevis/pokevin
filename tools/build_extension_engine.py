@@ -56,7 +56,7 @@ def main():
     Clock: { now: () => snapshotTime },
     addEventListener() {}, dispatchEvent() {},
   };
-  const location = { hostname: 'localhost' };
+  const location = { hostname: 'localhost', search: '' };
   const localStorage = {
     getItem() { throw new Error('Simulator storage is disabled'); },
     setItem() { throw new Error('Simulator storage is disabled'); },

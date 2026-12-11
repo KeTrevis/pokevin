@@ -22,7 +22,8 @@ async function main() {
   }));
   save.team = save.mons.slice(0, 3).map(mon => mon.uid);
   save.adv = { chapter: 0, unlocked: 0, nodes: [], node: 0, layout: 6,
-    badges: [], gifts: { starter: true }, kept: {}, speed: 1, paused: true, loops: [], runs: 0 };
+    badges: [], gifts: { starter: true }, kept: {}, speed: 1, paused: true, loops: [], runs: 0,
+    capture: { on: false, target: 'new', shiny: true } };
   const packed = wire.pack(save);
   assert.equal(packed.fmt, 2);
   assert.equal(packed.mons, undefined);

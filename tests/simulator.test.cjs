@@ -14,7 +14,7 @@ function seeded(context, seed) {
 }
 
 function environment() {
-  return vm.createContext({ console, structuredClone, Date: FrozenDate, performance,
+  return vm.createContext({ console, structuredClone, Date: FrozenDate, performance, URLSearchParams,
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
     requestAnimationFrame: () => 0, cancelAnimationFrame() {},
   });
@@ -38,7 +38,7 @@ async function original() {
     fetch: async () => ({ headers: { get: () => new Date(NOW).toUTCString() } }),
   });
   const source = fs.readFileSync(process.env.GAME_BUNDLE || path.join(ROOT, '../game/bundle', bundle), 'utf8');
-  vm.runInContext(require('./native-game.cjs').nativeCore(source), context);
+  vm.runInContext(require('./native-game.cjs').nativeCore(source, 'Sfx'), context);
   await context.Reference.Clock.ready();
   return context;
 }

@@ -106,7 +106,7 @@ const editor = monaco.editor.create(/** @type {HTMLElement} */ (document.getElem
 /** @param {string} id */
 function element(id) { const el = document.getElementById(id); if (!el) throw new Error('Élément absent : ' + id); return el; }
 const origin = new URL(location.href).searchParams.get('origin');
-if (!origin || !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/pokecatch-online\.netlify\.app$/.test(origin)) throw new Error('Origine du jeu invalide.');
+if (!origin || !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/pokecatch-online(?:\.netlify)?\.app$/.test(origin)) throw new Error('Origine du jeu invalide.');
 /** @typedef {{id: string, name: string, code: string}} Script */
 /** @type {Script[]} */
 let scripts = [];

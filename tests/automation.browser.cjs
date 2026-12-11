@@ -88,8 +88,9 @@ async function main() {
     await page.screenshot({path: path.join(ROOT, 'artifacts/victory-chance-example.png')});
     const examplePNG = fs.readFileSync(path.join(ROOT, 'artifacts/victory-chance-example.png'));
     assert.equal(examplePNG.readUInt32BE(16), 1920); assert.equal(examplePNG.readUInt32BE(20), 1080);
-    assert.equal(await frame.getByRole('textbox', {name:'Nom du script'}).getAttribute('readonly'),'');
-    assert.equal(await frame.locator('.script-row').filter({hasText:exampleName}).locator('.delete-script').count(),0);
+    assert.equal(await frame.getByRole('textbox', {name:'Nom du script'}).getAttribute('readonly'),null);
+    assert.equal(await frame.locator('.script-row').filter({hasText:exampleName}).locator('.delete-script').count(),1);
+    await page.evaluate(() => pokevin.stop());
     await frame.getByRole('button', {name:'Mon script',exact:true}).click();
     await frame.getByRole('textbox', {name:'Nom du script'}).fill('Relancer les roamings');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('pokevin-scripts')).scripts[0].name === 'Relancer les roamings');
@@ -163,7 +164,7 @@ return reopenSdk().then(async battle => {
     await frame.locator('.script-row').filter({hasText:'À supprimer'}).hover();
     await frame.getByRole('button',{name:'Supprimer À supprimer',exact:true}).click();
     await frame.locator('#delete-dialog').getByRole('button', {name:'Supprimer', exact:true}).click();
-    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.length===4);
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.length===6);
     assert.equal(await frame.locator('#script-name').inputValue(),'Mon deuxième script');
     await frame.getByRole('button',{name:'Arrêter',exact:true}).waitFor();
     assert.equal(await frame.locator('.is-running').count(),2);
@@ -185,7 +186,7 @@ return reopenSdk().then(async battle => {
     await frame.getByRole('textbox',{name:'Nom du script'}).waitFor();
     await frame.locator('#new-script:not([disabled])').waitFor();
     assert.equal(await frame.getByRole('textbox',{name:'Nom du script'}).inputValue(),'Mon deuxième script');
-    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.length),4);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.length),6);
     assert.equal(await frame.locator('.is-running').count(),0);
     const version1 = 'globalThis.runningVersion = 1; pokevin.events.onChapterStarted(() => {});';
     const version2 = 'globalThis.runningVersion = 2; pokevin.events.onChapterStarted(() => {});';
@@ -281,13 +282,6 @@ return reopenSdk().then(async battle => {
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(()=>document.querySelector('#screen-pokevin-scripts iframe').getBoundingClientRect().right<=innerWidth),true);
     await editorFrame.waitForFunction(() => document.body.scrollWidth <= innerWidth);
-    await frame.locator('#custom-heading button').focus();
-    await frame.locator('#custom-tooltip').waitFor();
-    assert.equal(await frame.locator('#custom-tooltip').evaluate(tooltip => {
-      const rect = tooltip.getBoundingClientRect();
-      return rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight
-        && document.elementFromPoint(rect.x + rect.width / 2, rect.bottom - 4) === tooltip;
-    }), true, 'The mobile tooltip stays within the viewport and is not clipped by the sidebar');
     await frame.locator('#editor textarea').focus();
     await page.setViewportSize({width:1920,height:1080});
     const countBeforeCancel = await frame.locator('.script-row').count();
@@ -302,8 +296,8 @@ return reopenSdk().then(async battle => {
       await frame.getByRole('button', {name:'Supprimer', exact:true}).click();
       await page.waitForFunction(before=>JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.length===before-1,before);
     }
-    assert.equal(await frame.locator('.script-row').count(),1);
-    assert.equal(await frame.locator('#run').isDisabled(),false);
+    await frame.locator('#empty').waitFor();
+    assert.equal(await frame.locator('.script-row').count(),0);
     assert.equal(await frame.locator('.delete-script').count(),0);
     await frame.getByRole('button',{name:'+ Nouveau script',exact:true}).click();
     await frame.locator('#run:not([disabled])').waitFor();

@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
 const NOW = Date.UTC(2026, 10, 4, 12);
 class FrozenDate extends Date { constructor(...args) { super(...(args.length ? args : [NOW])); } static now() { return NOW; } }
 function environment() {
-  return vm.createContext({ console, structuredClone, Date: FrozenDate, performance,
+  return vm.createContext({ console, structuredClone, Date: FrozenDate, performance, URLSearchParams,
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
     requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     document: { documentElement: {}, addEventListener() {} },

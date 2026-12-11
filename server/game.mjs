@@ -5,7 +5,7 @@ import { createDevSaveScript } from './dev-save.mjs';
 
 export const gamePort = Number(process.env.PORT || 8080);
 export const gameUrl = `http://127.0.0.1:${gamePort}/`;
-const cdn = 'https://pokecatch-online.pages.dev/';
+const cdn = 'https://pokecatch-online.app/';
 
 export async function startGame() {
   const local = process.env.GAME_DIR;

@@ -55,6 +55,8 @@
         input.dispatchEvent(new Event('input', { bubbles: true }));
         const grid = query('#pc-grid');
         if (!grid) throw new Error('Commandes du PC introuvables.');
+        // The game debounces PC search by 150 ms before rebuilding the grid.
+        await new Promise(resolve => setTimeout(resolve, 150));
         grid.scrollIntoView({ block: 'start' });
         await pause();
         // The PC virtualizes large collections, including duplicates of the same species.
