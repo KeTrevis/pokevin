@@ -14,6 +14,8 @@ async function main() {
   const { Game } = PokeCatchEngine;
   const save = Game.freshState();
   save.trainer = { name: 'Firefox test', sprite: 'red', feats: {} };
+  // A first catch opens a blocking Pokédex card during the long editor checks.
+  save.dex = Object.fromEntries(Array.from({ length: 151 }, (_, i) => [i + 1, { caught: 1 }]));
   save.adv = { chapter: 0, unlocked: 0, badges: [], gifts: { starter: true }, kept: {}, layout: 6,
     nodes: [], node: 0, loops: [], speed: 1, runs: 0, capture: { on: false, target: 'new', shiny: true } };
   save.mons = [1, 4, 7, 25, 16, 12, 3, 19, 21].map((id, i) => ({
