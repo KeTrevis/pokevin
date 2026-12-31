@@ -16,7 +16,7 @@ pc-ui-root { display: contents; }
   color: var(--text-2);
   font: inherit;
   font-size: var(--fs-sm);
-  line-height: inherit;
+  line-height: 1.15;
   white-space: pre;
   text-transform: none;
   box-shadow: none;

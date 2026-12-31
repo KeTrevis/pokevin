@@ -1,4 +1,5 @@
 // @ts-check
+import Sval from 'sval';
 /* Page-world API: user scripts have the same permissions as code in the game console. */
 (() => {
   /** @typedef {{chapter: number, runs?: number, node: number, nodes: {type: string, roamer?: number}[], event?: unknown, zone?: unknown, league?: unknown, tower?: unknown}} Adventure */
@@ -208,7 +209,10 @@
     const scope = { id: script.id, code: script.code, active: true, unsubscribes: new Set() };
     running.set(script.id, scope);
     try {
-      const result = new Function('pokevin', '\"use strict\";\n' + script.code)(createApi(scope));
+      // Interpret locally under the game's CSP. Preserve page globals and a private API per script.
+      const interpreter = new Sval({ sandBox: false });
+      interpreter.run(`exports.start = function (pokevin) { "use strict";\n${script.code}\n};`);
+      const result = interpreter.exports.start(createApi(scope));
       showStatus(scope.active ? 'Script exécuté.' : 'Callbacks arrêtés.');
       Promise.resolve(result).catch(error => {
         if (scope.active) stopScript(scope.id);

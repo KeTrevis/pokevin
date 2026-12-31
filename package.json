@@ -16,7 +16,8 @@
     "monaco-editor": "0.57.0",
     "monaco-vim": "0.4.4",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "sval": "0.6.12"
   },
   "devDependencies": {
     "@types/chrome": "0.3.7",

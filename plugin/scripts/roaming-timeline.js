@@ -63,6 +63,7 @@ function updateImage(step, id, warning) {
 
 pokevin.ui.observe('#timeline', timelines => {
   for (const image of images) if (!image.isConnected) images.delete(image);
+  if (!timelines.length) return clearImages();
   let save;
   try { save = pokevin.saves.read(); }
   catch (error) { clearImages(); throw error; }

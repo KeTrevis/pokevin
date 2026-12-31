@@ -15,7 +15,7 @@ async function main() {
   const save = Game.freshState();
   save.trainer = { name: 'Firefox test', sprite: 'red', feats: {} };
   save.adv = { chapter: 0, unlocked: 0, badges: [], gifts: { starter: true }, kept: {}, layout: 6,
-    nodes: [], node: 0, loops: [], speed: 1, runs: 0 };
+    nodes: [], node: 0, loops: [], speed: 1, runs: 0, capture: { on: false, target: 'new', shiny: true } };
   save.mons = [1, 4, 7, 25, 16, 12, 3, 19, 21].map((id, i) => ({
     ...Game.makeMon(id, i === 6 ? 50 : 15, { shiny: false }), uid: `firefox-${i}`,
   }));
@@ -122,8 +122,8 @@ async function main() {
     assert.equal(await editorEvaluate("document.querySelectorAll('#script-list .delete-script').length"),5);
     assert.equal(await editorEvaluate("document.querySelectorAll('.script-group').length"),0);
     await evaluate("document.querySelector('#tabs [data-screen=pension]').click()");
-    await wait("!!document.querySelector('#pen-res .pen-row[data-pc-egg-next]')");
-    assert.equal(await evaluate("(() => {const row=document.querySelector('#pen-res .pen-row[data-pc-egg-next]');return row.dataset.pcEggNext===row.title.split(' · ').pop()})()"), true);
+    await wait("!!document.querySelector('#pen-sup .pen-does[data-pc-egg-next]')");
+    assert.equal(await evaluate("(() => {const row=document.querySelector('#pen-sup .pen-does[data-pc-egg-next]');return row.dataset.pcEggNext===document.querySelector('#pen-eggs .pen-nest.next small')?.textContent.trim()})()"), true);
     await evaluate("Promise.all([...document.images].filter(image=>{const r=image.getBoundingClientRect();return r.width&&r.height&&r.top<innerHeight&&r.bottom>0}).map(image=>image.decode().catch(()=>{}))).then(()=>true)");
     const pensionScreenshot = await command('browsingContext.captureScreenshot', {context,origin:'viewport'});
     const pensionPNG = Buffer.from(pensionScreenshot.data,'base64');
@@ -133,10 +133,10 @@ async function main() {
     await editorEvaluate("[...document.querySelectorAll('.script-select')].find(button=>button.textContent==='Compte à rebours des œufs').click()");
     await editorWait("document.querySelector('#run').dataset.icon === 'stop'");
     await editorEvaluate("document.querySelector('#run').click()");
-    await wait("!document.querySelector('#pen-res [data-pc-egg-next]')");
+    await wait("!document.querySelector('#pen-sup [data-pc-egg-next]')");
     await editorWait("document.querySelector('#run').dataset.icon === 'play'");
     await editorEvaluate("document.querySelector('#run').click()");
-    await wait("!!document.querySelector('#pen-res [data-pc-egg-next]')");
+    await wait("!!document.querySelector('#pen-sup [data-pc-egg-next]')");
 
     const bundledScript=await evaluate("JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.find(script=>script.id==='example-victory-chance')");
     await editorEvaluate("[...document.querySelectorAll('.script-select')].find(button=>button.textContent==='Calculateur de victoire').click()");

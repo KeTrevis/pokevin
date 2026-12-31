@@ -39,11 +39,11 @@ async function main() {
       await page.locator('.title-fx').waitFor({state:'detached'});
       await page.locator('#tabs [data-screen=pension]').evaluate(button=>button.click());
     };
-    const countdown = '#pen-res .pen-row[data-pc-egg-next]';
+    const countdown = '#pen-sup .pen-does[data-pc-egg-next]';
     const check = async () => {
       await page.waitForFunction(selector => {
         const row=document.querySelector(selector);
-        return row && row.dataset.pcEggNext === row.title.split(' · ').pop();
+        return row && row.dataset.pcEggNext === document.querySelector('#pen-eggs .pen-nest.next small')?.textContent.trim();
       },countdown);
       assert.equal(await page.locator(countdown).count(),1);
     };
@@ -52,7 +52,7 @@ async function main() {
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.find(script=>script.id==='builtin-pension-countdown').autoStart),true);
     const before = await page.locator(countdown).getAttribute('data-pc-egg-next');
     await page.locator('#pen-berries [data-berry="berry-oran"]').evaluate(button => button.click());
-    await page.waitForFunction(previous => document.querySelector('#pen-res [data-pc-egg-next]')?.getAttribute('data-pc-egg-next') !== previous,before);
+    await page.waitForFunction(previous => document.querySelector('#pen-sup [data-pc-egg-next]')?.getAttribute('data-pc-egg-next') !== previous,before);
     await check();
     console.log('Native berry countdown updated.');
     await page.evaluate(async () => {await Promise.all([...document.images].filter(image=>{const r=image.getBoundingClientRect();return r.width&&r.height&&r.top<innerHeight&&r.bottom>0}).map(image=>image.decode().catch(()=>{})))});
@@ -69,7 +69,7 @@ async function main() {
     };
     await select();
     await editor.locator('#run[data-icon=stop]').click();
-    await page.waitForFunction(()=>!document.querySelector('#pen-res [data-pc-egg-next]'));
+    await page.waitForFunction(()=>!document.querySelector('#pen-sup [data-pc-egg-next]'));
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('pokevin-scripts')).scripts.find(script=>script.id==='builtin-pension-countdown').autoStart),false);
     await open();
     await page.waitForTimeout(1200);

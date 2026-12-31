@@ -3,17 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const vm = require('node:vm');
+const { nativeSaveWire } = require('./native-game.cjs');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 require('../engine/core.js');
 const ROOT = path.resolve(__dirname, '..');
 
 async function main() {
   const source = fs.readFileSync(process.env.GAME_SAVE_BUNDLE, 'utf8');
-  const start = source.indexOf('.SaveWire=function()');
-  const end = source.indexOf('(),function()', start);
-  assert.ok(start >= 0 && end > start);
-  const wire = vm.runInNewContext('(' + source.slice(start + '.SaveWire='.length, end + 2) + ')');
+  const wire = nativeSaveWire(source);
   const { Game } = PokeCatchEngine;
   const save = Game.freshState();
   save.trainer = { name: 'Local test', sprite: 'red', feats: {} };

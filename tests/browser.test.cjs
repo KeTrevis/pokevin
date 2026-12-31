@@ -333,7 +333,10 @@ async function main() {
       const wanted = [pc.uid, ...before.team.slice(0, 2).reverse()];
       const proposal = wanted.map(uid => { const mon = before.mons.find(mon => mon.uid === uid); return { ...mon, shiny: !!mon.shiny }; });
       document.querySelector('#tabs [data-screen="team"]').click();
-      document.querySelector('#pc-type-pop [data-v="fire"]').click();
+      document.querySelector('#pc-sf .sf-f').click();
+      document.querySelector('#pc-sf [data-k="types"][data-v="fire"]').click();
+      document.querySelector('#pc-sf [data-t="fav"]').click();
+      document.querySelector('#pc-sf .sf-fp [data-close]').click();
       document.querySelector('#pc-shiny').click();
       const input = document.querySelector('#pc-search');
       input.value = 'Pikachu'; input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -343,6 +346,7 @@ async function main() {
       const live = [...document.querySelectorAll('#team-slots > .slot.filled')].map(slot => slot.dataset.uid);
       const filters = { search: document.querySelector('#pc-search').value,
         shiny: document.querySelector('#pc-shiny').classList.contains('on'),
+        fav: document.querySelector('#pc-fav').classList.contains('on'),
         fire: !!document.querySelector('#pc-active [data-clear="type:fire"]') };
       let invalid;
       try { await PokeCatchTeams.apply([{ uid: 'missing', id: 1, shiny: false }], 0); }
@@ -351,7 +355,7 @@ async function main() {
     });
     assert.deepEqual(nativeApply.saved, nativeApply.wanted, 'Native apply adds PC members, reorders and removes excess slots');
     assert.deepEqual(nativeApply.live, nativeApply.wanted);
-    assert.deepEqual(nativeApply.filters, { search: 'Pikachu', shiny: true, fire: true }, 'Restore the user’s PC filters');
+    assert.deepEqual(nativeApply.filters, { search: 'Pikachu', shiny: true, fav: true, fire: true }, 'Restore the user’s PC filters');
     assert.match(nativeApply.invalid, /plus disponible/);
     assert.deepEqual(nativeApply.afterInvalid, nativeApply.wanted, 'Reject a missing Pokémon before changing anything');
     assert.deepEqual(errors, []);

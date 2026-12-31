@@ -24,3 +24,12 @@
     line-height: 1.1;
   }
 }
+
+#pen-sup .pen-does[data-pc-egg-next] {
+  font-size: 0;
+}
+#pen-sup .pen-does[data-pc-egg-next]::after {
+  content: attr(data-pc-egg-next);
+  font-size: var(--fs-micro);
+  color: var(--text);
+}

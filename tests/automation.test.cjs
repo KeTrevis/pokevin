@@ -11,9 +11,11 @@ function setup(saved, example, defaults, realUI=false){
  if(saved)context.localStorage.setItem('pokevin-scripts',JSON.stringify(saved));
  context.PokevinDefaultScripts=defaults??[{...context.PokevinExampleScript,autoStart:true}];
  context.window=context;
+ vm.createContext(context,{codeGeneration:{strings:false,wasm:false}});
  if(realUI)vm.runInNewContext(fs.readFileSync(require.resolve('../plugin/sdk/ui.js'),'utf8').replace(/^import .*;$/m,''),context);
  vm.runInNewContext(fs.readFileSync(require.resolve('../plugin/sdk/client.js'),'utf8'),context);
- vm.runInNewContext(fs.readFileSync(require.resolve('../plugin/automation.js'),'utf8'),context);
+ vm.runInContext(fs.readFileSync(require.resolve('sval'),'utf8'),context);
+ vm.runInContext(fs.readFileSync(require.resolve('../plugin/automation.js'),'utf8').replace(/^import .*;$/m,''),context);
  const write=adv=>{context.localStorage.setItem('gachamon-save-v1',JSON.stringify({fmt:2,adv}));while(pending.length)pending.shift()()};
  return {api:context.pokevin,write,errors,context,subscriptions:()=>subscriptions,library:()=>JSON.parse(context.localStorage.getItem('pokevin-scripts'))};
 }
@@ -122,4 +124,24 @@ test('throwing cleanup cannot prevent other callbacks or scripts from stopping',
  assert.doesNotThrow(()=>env.api.stop());assert.equal(env.errors.length,1);
  const reloaded=setup(env.library(),undefined,defaults,true);
  assert.equal(reloaded.context.cleanedB,undefined);
+});
+
+test('scripts run without dynamic compilation and the bundled interpreter preserves finally returns', async () => {
+ const env = setup();
+ assert.throws(() => vm.runInContext('new Function("return 1")', env.context), /Code generation/);
+ assert.equal(env.subscriptions(), 1);
+ const source = fs.readFileSync(require('node:path').join(require.resolve('sval'), '../sval.js'), 'utf8');
+ const patched = require('../tools/sval.cjs')(source);
+ const {default: Sval} = await import('data:text/javascript;base64,' + Buffer.from(patched).toString('base64'));
+ const runtime = new Sval({sandBox:false});
+ runtime.run(`
+   exports.sync = function () { try { return 12 } finally { exports.closed = true } };
+   exports.run = async function* () { try { yield 1; return 42 } finally { exports.ended = true } };
+ `);
+ assert.equal(runtime.exports.sync(), 12);
+ assert.equal(runtime.exports.closed, true);
+ const run = runtime.exports.run();
+ assert.deepEqual(await run.next(), {done:false, value:1});
+ assert.deepEqual(await run.next(), {done:true, value:42});
+ assert.equal(runtime.exports.ended, true);
 });

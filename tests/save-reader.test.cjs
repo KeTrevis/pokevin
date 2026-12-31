@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('node:fs');
-const vm = require('node:vm');
+const { nativeSaveWire } = require('./native-game.cjs');
 require('../plugin/save-reader.js');
 require('../engine/core.js');
 require('../plugin/simulator.js');
@@ -60,11 +60,7 @@ test('legacy saves pass through, while malformed data still fails validation', (
 
 test('matches the real frontend SaveWire pack/unpack', { skip: !process.env.GAME_SAVE_BUNDLE }, () => {
   const source = fs.readFileSync(process.env.GAME_SAVE_BUNDLE, 'utf8');
-  const start = source.indexOf('.SaveWire=function()');
-  assert.ok(start >= 0, 'Find the official SaveWire implementation');
-  const end = source.indexOf('(),function()', start);
-  assert.ok(end > start);
-  const native = vm.runInNewContext('(' + source.slice(start + '.SaveWire='.length, end + 2) + ')');
+  const native = nativeSaveWire(source);
   const save = PokeCatchSave.parse(JSON.stringify(compactSave()));
   save.mons.push({ uid: 'plain', id: 4, level: 10, xp: 0, shiny: false });
   for (const mon of save.mons) mon.shiny = !!mon.shiny;

@@ -5,9 +5,10 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 
 function loadGame(source) {
-  const end = source.indexOf(',a.Underground=');
+  const namespace = source.match(/([a-zA-Z0-9_$]+)\.POKEDEX=/)?.[1];
+  const end = namespace ? source.indexOf(',' + namespace + '.Underground=') : -1;
   if (end < 0) throw new Error('Sections du jeu introuvables.');
-  const context = { console, performance, Date, structuredClone, AbortController,
+  const context = { console, performance, URLSearchParams, Date, structuredClone, AbortController,
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
     requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     document: { documentElement: {}, addEventListener() {} },
@@ -18,7 +19,7 @@ function loadGame(source) {
     CustomEvent: class { constructor(type) { this.type = type; } },
     fetch: async () => ({ headers: { get: () => new Date().toUTCString() } }),
   };
-  vm.runInNewContext(source.slice(0, end) + ';globalThis.Reference=a;})();', context, { timeout: 5000 });
+  vm.runInNewContext(source.slice(0, end) + ';globalThis.Reference=' + namespace + ';})();', context, { timeout: 5000 });
   return context.Reference;
 }
 

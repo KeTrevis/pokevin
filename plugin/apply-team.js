@@ -14,11 +14,36 @@
   const team = () => slots().map(slot => slot.dataset.uid).filter(Boolean);
   /** @param {unknown} a @param {unknown} b */
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  /** @param {string} filter */
-  const filterButton = filter => {
-    const [kind, value] = filter.split(':');
-    return query(value ? `#pc-${kind}-pop [data-v="${CSS.escape(value)}"]` : `#pc-${kind}`);
-  };
+  // The PC builds its filter buttons on opening and replaces them on every click.
+  function clearFilters() {
+    const menu = query('#pc-sf .sf-f');
+    if (menu?.matches('.on[aria-expanded="false"]')) menu.click();
+    const selected = menu ? '#pc-sf .sf-fp:not([hidden]) button.on' :
+      '#pc-type-pop [data-v].on, #pc-region-pop [data-v].on, #pc-evo.on';
+    const selectors = [...document.querySelectorAll(selected)].map(button => {
+      const key = button.getAttribute('data-k'), value = button.getAttribute('data-v');
+      if (key && value) return `#pc-sf [data-k="${CSS.escape(key)}"][data-v="${CSS.escape(value)}"]`;
+      const toggle = button.getAttribute('data-t');
+      if (toggle) return `#pc-sf [data-t="${CSS.escape(toggle)}"]`;
+      return value ? `#${button.closest('[id]')?.id} [data-v="${CSS.escape(value)}"]` : '#pc-evo';
+    });
+    if (menu) {
+      if (selectors.length) query('#pc-sf [data-clr="*"]')?.click();
+      query('#pc-sf .sf-fp:not([hidden]) [data-close]')?.click();
+    } else {
+      for (const selector of selectors) query(selector)?.click();
+    }
+    const shiny = query('#pc-shiny.on');
+    shiny?.click();
+    return () => {
+      if (selectors.length) {
+        if (menu?.getAttribute('aria-expanded') === 'false') menu.click();
+        for (const selector of selectors) query(selector)?.click();
+        query('#pc-sf .sf-fp:not([hidden]) [data-close]')?.click();
+      }
+      shiny?.click();
+    };
+  }
 
   /** @param {Element | null | undefined} source @param {Element | null | undefined} target @param {boolean} [toPC] */
   async function drag(source, target, toPC = false) {
@@ -99,15 +124,12 @@
     const block = event => { if (event.isTrusted) { event.preventDefault(); event.stopImmediatePropagation(); } };
     document.addEventListener('pointerdown', block, true);
     document.addEventListener('keydown', block, true);
-    let filters, search;
+    let restoreFilters, search;
     try {
       query('#tabs [data-screen="team"]')?.click();
       await pause();
       search = /** @type {HTMLInputElement | null} */ (query('#pc-search'))?.value;
-      filters = ['type', 'region'].flatMap(kind =>
-        [...document.querySelectorAll(`#pc-${kind}-pop [data-v].on`)].filter(button => button instanceof HTMLElement).map(button => `${kind}:${button.dataset.v}`));
-      for (const kind of ['shiny', 'evo']) if (query(`#pc-${kind}.on`)) filters.push(kind);
-      for (const filter of filters) filterButton(filter)?.click();
+      restoreFilters = clearFilters();
       try { await compose(ids); }
       catch (error) {
         try { await compose(before.team); }
@@ -117,9 +139,7 @@
     } finally {
       document.removeEventListener('pointerdown', block, true);
       document.removeEventListener('keydown', block, true);
-      for (const filter of filters || []) {
-        filterButton(filter)?.click();
-      }
+      restoreFilters?.();
       const input = /** @type {HTMLInputElement | null} */ (query('#pc-search'));
       if (input && search != null) { input.value = search; input.dispatchEvent(new Event('input', { bubbles: true })); }
       query('#tabs [data-screen="map"]')?.click();

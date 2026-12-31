@@ -1,7 +1,7 @@
 # Pokevin
 
 Extension Chrome / Edge / Firefox, version 0.4.6. Moteur embarqué synchronisé avec
-le build du jeu `53e07250b5` (bundle `app.221fb9ce33.js`).
+le build du jeu `facbf5cb7b` (bundle `app.95b6422fe0.js`).
 
 ## Développement local avec WXT
 
@@ -200,6 +200,9 @@ scripts supprimés. Les anciennes copies personnelles sont conservées dans la m
 Exécuter un script active son démarrage automatique ; l’arrêter le désactive et retire
 ses affichages. Ce choix est conservé après rechargement, pour tous les scripts.
 
+Les scripts sont interprétés localement par Sval pour respecter la politique de sécurité du jeu.
+Ils conservent leurs accès à la page. Utiliser uniquement des scripts de confiance.
+
 Les scripts peuvent afficher leurs propres badges de chapitre :
 
 ```js
@@ -336,10 +339,13 @@ Pokémon et de l’équipe. La capture Chrome est `artifacts/pc-multiselect.png`
 
 ## Ponte à la Pension
 
-Le temps restant avant le prochain œuf apparaît sous la jauge du Métamorph,
-y compris sur mobile. Il reprend le délai et la langue de l’infobulle du jeu
+Le temps restant avant le prochain œuf apparaît sous le nom de Métamorph
+en support, y compris sur mobile. Il reprend le texte de l’onglet Œufs
 et suit les mises à jour de la Pension, sans modifier la sauvegarde.
 Le script fourni **Compte à rebours des œufs** permet d’activer ou d’arrêter cet affichage.
+Si la bibliothèque contient la version précédente, son contenu reste intact.
+Pour adopter la nouvelle interface, copier [le script mis à jour](plugin/scripts/pension-countdown.js)
+dans l’éditeur et le relancer.
 
 ```sh
 node --test tests/pension.test.cjs
@@ -391,7 +397,7 @@ y compris quand le nom du dresseur est encore « ??? ». Cela ne découvre pas l
 dresseur et ne modifie pas la sauvegarde. L’aperçu des champions n’apparaît pas
 sur les chapitres verrouillés ; les équipes de la Ligue restent consultables.
 
-Les données viennent du bundle officiel `app.221fb9ce33.js` consulté le 11 décembre
+Les données viennent du bundle officiel `app.95b6422fe0.js` consulté le 31 décembre
 2026. Une différence de version affiche un avertissement dans l’infobulle, sans
 bloquer l’équipe. Pour actualiser ces données depuis le bundle original téléchargé :
 
@@ -517,8 +523,8 @@ visite. Les chapitres sans champion d’arène peuvent afficher les duels des re
 
 ## Rencontres spéciales
 
-Le moteur embarqué vient du bundle officiel `app.221fb9ce33.js` (build `53e07250b5`),
-récupéré le 11 décembre 2026. Une différence de version reste un simple avertissement.
+Le moteur embarqué vient du bundle officiel `app.95b6422fe0.js` (build `facbf5cb7b`),
+récupéré le 31 décembre 2026. Une différence de version reste un simple avertissement.
 
 - **Zones légendaires** : dans Progression, ouvrir la fiche du légendaire, par exemple
   Électhor à la Centrale. Le résultat utilise l’équipe dédiée à cette zone, ou l’équipe
@@ -556,7 +562,7 @@ Les résultats sont conservés pendant la visite de la fiche. Changer de rencont
 fermer puis rouvrir la fiche, ou appliquer une proposition lance une nouvelle estimation.
 
 ```sh
-GAME_BUNDLE=/chemin/app.221fb9ce33.js node --test tests/simulator.test.cjs tests/optimizer.test.cjs tests/chapter-xp.test.cjs tests/encounters.test.cjs
+GAME_BUNDLE=/chemin/app.95b6422fe0.js node --test tests/simulator.test.cjs tests/optimizer.test.cjs tests/chapter-xp.test.cjs tests/encounters.test.cjs
 PLAYWRIGHT_MODULE=/chemin/node_modules/playwright GAME_DIR=/chemin/game node tests/encounters.browser.cjs
 ```
 
@@ -628,7 +634,7 @@ le ZIP existant. Aucun secret à configurer.
 Depuis la racine du dépôt, avec Python 3 et Node 22 ou ultérieur :
 
 ```powershell
-python tools/build_extension_engine.py /chemin/app.221fb9ce33.js --build 53e07250b5
+python tools/build_extension_engine.py /chemin/app.95b6422fe0.js --build facbf5cb7b
 node --test tests/simulator.test.cjs tests/optimizer.test.cjs
 node tests/firefox.test.cjs
 ```

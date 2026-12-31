@@ -4,17 +4,20 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 
 test('built-in preserves native countdowns across ticks, berries, redraws, stop and restart', async () => {
-  const egg = new Map([['title', 'Un œuf toutes les 6 h 00 (1 Pokémon) · prochain dans 2 h 15']]);
-  const xp = new Map([['title', "Prochain gain d’XP dans 2 min"]]);
   class Element {
-    constructor(attributes) { this.attributes = attributes; }
+    constructor(id) { this.id = id; this.attributes = new Map(); }
+    matches(selector) { return selector === 'small' && !this.id; }
+    querySelector(selector) {
+      return selector === '.pen-does' || selector === `img[data-id="${this.id}"]` ? this : null;
+    }
     getAttribute(key) { return this.attributes.get(key) ?? null; }
     setAttribute(key, value) { this.attributes.set(key, value); }
     removeAttribute(key) { this.attributes.delete(key); }
     closest() { return this; }
   }
-  const row = attributes => new Element(attributes);
-  let rows = [row(egg), row(xp)];
+  const timer = new Element(), ditto = new Element(132), other = new Element(113);
+  timer.textContent = 'Prochain œuf 2:15:00';
+  let rows = [other, ditto, timer];
   const observers = [], intervals = new Set(), cleanups = new Set();
   let active = true;
   const context = {
@@ -23,7 +26,7 @@ test('built-in preserves native countdowns across ticks, berries, redraws, stop 
     clearInterval(callback) { intervals.delete(callback); },
     document: {
       documentElement: {}, addEventListener() {}, querySelector: () => null,
-      querySelectorAll: selector => selector === '#pen-res .pen-row' ? rows : [],
+      querySelectorAll: selector => selector === '#pen-eggs .pen-nest.next small, #pen-sup .pen-guest' ? rows : [],
     },
     MutationObserver: class {
       constructor(callback) { this.callback = callback; observers.push(this); }
@@ -44,41 +47,36 @@ test('built-in preserves native countdowns across ticks, berries, redraws, stop 
     await new Promise(resolve => setTimeout(resolve, 10));
   };
   start();
-  assert.equal(egg.get('data-pc-egg-next'), 'prochain dans 2 h 15');
-  assert.equal(xp.has('data-pc-egg-next'), false);
-  egg.delete('data-pc-egg-next');
+  const key = 'data-pc-egg-next';
+  assert.equal(ditto.getAttribute(key), timer.textContent);
+  assert.equal(other.getAttribute(key), null);
+  timer.textContent = 'Prochain œuf 2:09:59';
   await refresh();
-  assert.equal(egg.get('data-pc-egg-next'), 'prochain dans 2 h 15');
-  egg.set('title', 'Un œuf toutes les 6 h 00 (1 Pokémon) · prochain dans 1 min');
+  assert.equal(ditto.getAttribute(key), timer.textContent);
+  const replacement = new Element(132);
+  timer.textContent = 'Next egg 1:00:00';
+  rows = [timer, replacement];
   await refresh();
-  assert.equal(egg.get('data-pc-egg-next'), 'prochain dans 1 min');
-  const translated = new Map([['title', 'An egg every 6 h 00 (1 Pokémon) · next in 3 h 00']]);
-  rows = [row(translated)];
+  assert.equal(ditto.getAttribute(key), null);
+  assert.equal(replacement.getAttribute(key), timer.textContent);
+  rows = [replacement]; // Full incubator.
   await refresh();
-  assert.equal(translated.get('data-pc-egg-next'), 'next in 3 h 00');
-  translated.set('title', 'Incubateur plein');
-  await refresh();
-  assert.equal(translated.has('data-pc-egg-next'), false);
-  translated.set('title', 'An egg every 6 h 00 · next in 1 min');
-  await refresh();
-  translated.delete('title');
-  await refresh();
-  assert.equal(translated.has('data-pc-egg-next'), false);
-  translated.set('title', 'An egg every 6 h 00 · next in 1 min');
+  assert.equal(replacement.getAttribute(key), null);
+  rows.push(timer);
   await refresh();
   // Stop before the observer's pending refresh: it must not revive the display.
   for (const observer of observers) if (observer.connected) observer.callback([{target: rows[0], addedNodes: [], removedNodes: []}]);
   active = false;
   for (const cleanup of [...cleanups]) cleanup();
   await new Promise(resolve => setTimeout(resolve, 10));
-  assert.equal(translated.has('data-pc-egg-next'), false);
+  assert.equal(replacement.getAttribute(key), null);
   assert.equal(cleanups.size, 0);
   assert.equal(intervals.size, 1, 'only the chapter SDK interval remains');
   await refresh();
-  assert.equal(translated.has('data-pc-egg-next'), false);
+  assert.equal(replacement.getAttribute(key), null);
   start();
-  assert.equal(translated.get('data-pc-egg-next'), 'next in 1 min');
+  assert.equal(replacement.getAttribute(key), timer.textContent);
   active = false;
   for (const cleanup of [...cleanups]) cleanup();
-  assert.equal(translated.has('data-pc-egg-next'), false);
+  assert.equal(replacement.getAttribute(key), null);
 });

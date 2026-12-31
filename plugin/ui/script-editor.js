@@ -69,7 +69,12 @@ monaco.languages.registerDocumentSemanticTokensProvider('javascript', {
   getLegend: () => semanticLegend,
   async provideDocumentSemanticTokens(model, _lastResultId, cancellation) {
     const version = model.getVersionId();
-    const getWorker = await getJavaScriptWorker();
+    // Monaco registers the JS worker asynchronously on the first model.
+    const getWorker = await getJavaScriptWorker().catch(async error => {
+      if (error !== 'JavaScript not registered!') throw error;
+      await new Promise(resolve => setTimeout(resolve, 0));
+      return getJavaScriptWorker();
+    });
     const worker = /** @type {Awaited<ReturnType<typeof getWorker>> & { getSemanticTokens(fileName: string, length: number): Promise<number[]> }} */ (await getWorker(model.uri));
     const spans = await worker.getSemanticTokens(model.uri.toString(), model.getValueLength());
     if (cancellation.isCancellationRequested || model.isDisposed() || model.getVersionId() !== version) return null;

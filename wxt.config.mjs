@@ -1,6 +1,7 @@
 import { defineConfig } from 'wxt';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import fixFinally from './tools/sval.cjs';
 import { root, sharedDirectory } from './server/paths.mjs';
 import { startGame, gameUrl } from './server/game.mjs';
 
@@ -15,13 +16,20 @@ export default defineConfig({
   outDir: 'dist',
   outDirTemplate: 'extension{{modeSuffix}}',
   vite: () => ({
+    plugins: [{
+      name: 'sval-finally',
+      enforce: 'pre',
+      transform(source, id) {
+        if (id.endsWith('/sval/dist/sval.js')) return fixFinally(source);
+      },
+    }],
     // Use monaco-vim's ESM bundle and adapt its legacy Monaco imports.
     resolve: { alias: [
       { find: /^monaco-vim$/, replacement: path.join(root, 'node_modules/monaco-vim/dist/index.mjs') },
       { find: /^monaco-editor\/esm\/vs\/(.*)$/, replacement: 'monaco-editor/$1' },
     ] },
     esbuild: { jsx: 'automatic' },
-    optimizeDeps: { exclude: ['monaco-editor'] },
+    optimizeDeps: { exclude: ['monaco-editor', 'sval'] },
   }),
   webExt: {
     startUrls: [gameUrl],
@@ -36,6 +44,8 @@ export default defineConfig({
         files.push({ absoluteSrc: path.join(root, 'engine', name), relativeDest: `engine/${name}` });
       }
       for (const [source, destination] of [
+        ['sval/LICENSE', 'sval-LICENSE.txt'],
+        ['acorn/LICENSE', 'acorn-LICENSE.txt'],
         ['monaco-editor/LICENSE', 'monaco-LICENSE.txt'],
         ['monaco-editor/ThirdPartyNotices.txt', 'monaco-ThirdPartyNotices.txt'],
         ['dompurify/LICENSE', 'monaco-DOMPurify-LICENSE.txt'],
